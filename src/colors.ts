@@ -1,6 +1,6 @@
 import type { ColorLevel } from './types';
 
-const RESET = '\x1b[0m';
+export const RESET = '\x1b[0m';
 
 export function colorByLevel(text: string, level: ColorLevel): string {
   const codes: Record<ColorLevel, string> = {

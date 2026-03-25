@@ -3,11 +3,12 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.gitWidget = void 0;
 const colors_1 = require("../colors");
 const cache_1 = require("../cache");
+const utils_1 = require("../utils");
 const child_process_1 = require("child_process");
 exports.gitWidget = {
     name: 'git',
     render(data, theme) {
-        const cwd = data?.cwd || data?.workspace?.current_dir;
+        const cwd = (0, utils_1.getCwd)(data);
         if (!cwd)
             return null;
         const cached = (0, cache_1.getCached)(cwd);
