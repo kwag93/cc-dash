@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.RESET = void 0;
 exports.colorByLevel = colorByLevel;
 exports.dim = dim;
 exports.cyan = cyan;
@@ -8,20 +9,20 @@ exports.getStatusIcon = getStatusIcon;
 exports.stripAnsi = stripAnsi;
 exports.formatCountdown = formatCountdown;
 exports.buildProgressBar = buildProgressBar;
-const RESET = '\x1b[0m';
+exports.RESET = '\x1b[0m';
 function colorByLevel(text, level) {
     const codes = {
         ok: '\x1b[32m',
         warn: '\x1b[33m',
         critical: '\x1b[31m',
     };
-    return `${codes[level]}${text}${RESET}`;
+    return `${codes[level]}${text}${exports.RESET}`;
 }
 function dim(text) {
-    return `\x1b[2m${text}${RESET}`;
+    return `\x1b[2m${text}${exports.RESET}`;
 }
 function cyan(text) {
-    return `\x1b[36m${text}${RESET}`;
+    return `\x1b[36m${text}${exports.RESET}`;
 }
 function levelFromPercentage(pct) {
     if (pct >= 80)

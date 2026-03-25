@@ -1,12 +1,13 @@
 import { Widget, StatusLineData, Theme } from '../types';
 import { dim } from '../colors';
 import { getCached, setCache } from '../cache';
+import { getCwd } from '../utils';
 import { execFileSync } from 'child_process';
 
 export const gitWidget: Widget = {
   name: 'git',
   render(data: StatusLineData, theme: Theme): string | null {
-    const cwd = data?.cwd || data?.workspace?.current_dir;
+    const cwd = getCwd(data);
     if (!cwd) return null;
 
     const cached = getCached(cwd);
