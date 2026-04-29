@@ -5,7 +5,6 @@ const {
   dim,
   cyan,
   levelFromPercentage,
-  getStatusIcon,
   stripAnsi,
   formatCountdown,
   buildProgressBar,
@@ -64,52 +63,6 @@ describe('levelFromPercentage', () => {
 
   it('returns critical for 100', () => {
     assert.equal(levelFromPercentage(100), 'critical');
-  });
-});
-
-describe('getStatusIcon', () => {
-  it('returns coffee for 0-25%', () => {
-    assert.equal(getStatusIcon(0), '\u2615');
-    assert.equal(getStatusIcon(25), '\u2615');
-  });
-
-  it('returns hourglass for 26-50%', () => {
-    assert.equal(getStatusIcon(26), '\u231b');
-    assert.equal(getStatusIcon(50), '\u231b');
-  });
-
-  it('returns lightning for 51-75%', () => {
-    assert.equal(getStatusIcon(51), '\u26a1');
-    assert.equal(getStatusIcon(75), '\u26a1');
-  });
-
-  it('returns fire for 76-89%', () => {
-    assert.equal(getStatusIcon(76), '\ud83d\udd25');
-    assert.equal(getStatusIcon(89), '\ud83d\udd25');
-  });
-
-  it('returns siren for 90%+', () => {
-    assert.equal(getStatusIcon(90), '\ud83d\udea8');
-    assert.equal(getStatusIcon(100), '\ud83d\udea8');
-  });
-
-  it('returns alarm clock when resetsAt is within 30 minutes', () => {
-    const now = Math.floor(Date.now() / 1000);
-    const soon = now + 1000; // ~16 min from now
-    assert.equal(getStatusIcon(10, soon), '\u23f0');
-  });
-
-  it('does not return alarm clock when resetsAt is beyond 30 minutes', () => {
-    const now = Math.floor(Date.now() / 1000);
-    const later = now + 3600; // 1 hour from now
-    assert.notEqual(getStatusIcon(10, later), '\u23f0');
-    assert.equal(getStatusIcon(10, later), '\u2615');
-  });
-
-  it('does not return alarm clock when resetsAt is in the past', () => {
-    const now = Math.floor(Date.now() / 1000);
-    const past = now - 100;
-    assert.notEqual(getStatusIcon(50, past), '\u23f0');
   });
 });
 

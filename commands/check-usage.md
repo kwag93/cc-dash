@@ -14,20 +14,18 @@ Read the rate limit information that Claude Code provides in the statusline JSON
 ```
 cc-dash Usage Report
 ─────────────────────
-5h Rate Limit:  {icon} {pct}% used — resets in {countdown}
+5h Rate Limit:  {pct}% used — resets in {countdown}
 7d Rate Limit:  {pct}% used — resets in {countdown}
 Context Window: {pct}% used
 ```
 
-## Icons
+## Severity Levels
 
-Use these icons based on 5h usage:
-- ☕ 0-25% (relaxed)
-- ⏳ 26-50% (moderate)
-- ⚡ 51-75% (active)
-- 🔥 76-89% (caution)
-- 🚨 90%+ (nearly exhausted)
-- ⏰ resets within 30 minutes
+Color the percentages based on usage:
+
+- 0-49% → green (ok)
+- 50-79% → yellow (warn)
+- 80%+ → red (critical)
 
 ## Note
 
