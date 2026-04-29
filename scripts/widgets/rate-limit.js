@@ -10,21 +10,20 @@ exports.rateLimitWidget = {
         if (!fiveHour && !sevenDay) {
             if (layout === 'compact')
                 return null;
-            return `☕ 5h ${(0, colors_1.dim)('--')} ${theme.separator} 7d ${(0, colors_1.dim)('--')}`;
+            return `5h ${(0, colors_1.dim)('--')} ${theme.separator} 7d ${(0, colors_1.dim)('--')}`;
         }
-        const fivePct = fiveHour ? Math.floor(fiveHour.used_percentage) : null;
-        const icon = fivePct != null ? (0, colors_1.getStatusIcon)(fivePct, fiveHour?.resets_at) : '☕';
         const parts = [];
-        if (fiveHour && fivePct != null) {
-            const level = (0, colors_1.levelFromPercentage)(fivePct);
+        if (fiveHour) {
+            const pct5 = Math.floor(fiveHour.used_percentage);
+            const level = (0, colors_1.levelFromPercentage)(pct5);
             if (layout === 'normal') {
-                const bar = (0, colors_1.colorByLevel)((0, colors_1.buildProgressBar)(fivePct), level);
+                const bar = (0, colors_1.colorByLevel)((0, colors_1.buildProgressBar)(pct5), level);
                 const countdown = (0, colors_1.formatCountdown)(fiveHour.resets_at);
-                parts.push(`${icon} 5h ${bar} ${(0, colors_1.colorByLevel)(`${fivePct}%`, level)} ${(0, colors_1.dim)(`${countdown} left`)}`);
+                parts.push(`5h ${bar} ${(0, colors_1.colorByLevel)(`${pct5}%`, level)} ${(0, colors_1.dim)(`${countdown} left`)}`);
             }
             else {
                 const countdown = (0, colors_1.formatCountdown)(fiveHour.resets_at);
-                parts.push(`${icon} 5h ${(0, colors_1.colorByLevel)(`${fivePct}%`, level)} ${(0, colors_1.dim)(countdown)}`);
+                parts.push(`5h ${(0, colors_1.colorByLevel)(`${pct5}%`, level)} ${(0, colors_1.dim)(countdown)}`);
             }
         }
         if (sevenDay) {
@@ -39,11 +38,6 @@ exports.rateLimitWidget = {
                 parts.push(`7d ${(0, colors_1.colorByLevel)(`${pct7}%`, level)}`);
             }
         }
-        const result = parts.join(` ${theme.separator} `);
-        // When five_hour is absent, prepend the icon to the output
-        if (!fiveHour && result) {
-            return `${icon} ${result}`;
-        }
-        return result;
+        return parts.join(` ${theme.separator} `);
     },
 };

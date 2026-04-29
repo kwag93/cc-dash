@@ -16,32 +16,31 @@ const fullData = {
   session_id: 'test-123',
 };
 
+const wideConfig = { layout: 'normal', theme: 'minimal', separator: 'dot' };
+
 describe('render', () => {
-  it('normal layout outputs 2 lines', () => {
-    const config = { layout: 'normal', theme: 'minimal', separator: 'dot' };
-    const output = render(fullData, config);
+  it('normal layout outputs 2 lines at wide width', () => {
+    const output = render(fullData, wideConfig, 200);
     const lines = output.split('\n').filter(Boolean);
     assert.strictEqual(lines.length, 2);
   });
 
   it('compact layout outputs 1 line', () => {
     const config = { layout: 'compact', theme: 'minimal', separator: 'dot' };
-    const output = render(fullData, config);
+    const output = render(fullData, config, 200);
     const lines = output.split('\n').filter(Boolean);
     assert.strictEqual(lines.length, 1);
   });
 
-  it('normal line 1 contains model and context', () => {
-    const config = { layout: 'normal', theme: 'minimal', separator: 'dot' };
-    const output = render(fullData, config);
+  it('normal line 1 contains model and context at wide width', () => {
+    const output = render(fullData, wideConfig, 200);
     const line1 = stripAnsi(output.split('\n')[0]);
     assert.ok(line1.includes('Opus 4.6'));
     assert.ok(line1.includes('ctx 58%'));
   });
 
-  it('normal line 2 contains rate limits', () => {
-    const config = { layout: 'normal', theme: 'minimal', separator: 'dot' };
-    const output = render(fullData, config);
+  it('normal line 2 contains rate limits at wide width', () => {
+    const output = render(fullData, wideConfig, 200);
     const line2 = stripAnsi(output.split('\n')[1]);
     assert.ok(line2.includes('5h'));
     assert.ok(line2.includes('23%'));
@@ -49,8 +48,32 @@ describe('render', () => {
 
   it('handles missing rate_limits gracefully', () => {
     const noLimits = { ...fullData, rate_limits: undefined };
-    const config = { layout: 'normal', theme: 'minimal', separator: 'dot' };
-    const output = render(noLimits, config);
-    assert.ok(output.length > 0); // should not crash
+    const output = render(noLimits, wideConfig, 200);
+    assert.ok(output.length > 0);
+  });
+
+  it('narrow width forces compact layout (1 line) even when config says normal', () => {
+    const output = render(fullData, wideConfig, 60);
+    const lines = output.split('\n').filter(Boolean);
+    assert.strictEqual(lines.length, 1);
+  });
+
+  it('narrow width drops cwd to keep percentages visible', () => {
+    const data = { ...fullData, cwd: '/very/long/path/that/would/truncate', workspace: { current_dir: '/very/long/path/that/would/truncate', project_dir: '' } };
+    const output = stripAnsi(render(data, wideConfig, 60));
+    assert.ok(!output.includes('/very/long/path'), 'narrow output should not include the long cwd');
+    assert.ok(output.includes('ctx 58%'), 'narrow output must keep ctx %');
+    assert.ok(output.includes('23%'), 'narrow output must keep 5h %');
+    assert.ok(output.includes('41%'), 'narrow output must keep 7d %');
+  });
+
+  it('output never contains decorative status icons', () => {
+    const icons = ['☕', '⌛', '⚡', '🔥', '🚨', '⏰'];
+    const wide = stripAnsi(render(fullData, wideConfig, 200));
+    const narrow = stripAnsi(render(fullData, wideConfig, 60));
+    for (const icon of icons) {
+      assert.ok(!wide.includes(icon), `wide output must not include ${icon}`);
+      assert.ok(!narrow.includes(icon), `narrow output must not include ${icon}`);
+    }
   });
 });

@@ -1,5 +1,5 @@
 import { StatusLineData, Theme } from '../types';
-import { colorByLevel, levelFromPercentage, getStatusIcon, buildProgressBar, formatCountdown, dim } from '../colors';
+import { colorByLevel, levelFromPercentage, buildProgressBar, formatCountdown, dim } from '../colors';
 
 export const rateLimitWidget = {
   name: 'rate-limit',
@@ -10,23 +10,21 @@ export const rateLimitWidget = {
 
     if (!fiveHour && !sevenDay) {
       if (layout === 'compact') return null;
-      return `☕ 5h ${dim('--')} ${theme.separator} 7d ${dim('--')}`;
+      return `5h ${dim('--')} ${theme.separator} 7d ${dim('--')}`;
     }
-
-    const fivePct = fiveHour ? Math.floor(fiveHour.used_percentage) : null;
-    const icon = fivePct != null ? getStatusIcon(fivePct, fiveHour?.resets_at) : '☕';
 
     const parts: string[] = [];
 
-    if (fiveHour && fivePct != null) {
-      const level = levelFromPercentage(fivePct);
+    if (fiveHour) {
+      const pct5 = Math.floor(fiveHour.used_percentage);
+      const level = levelFromPercentage(pct5);
       if (layout === 'normal') {
-        const bar = colorByLevel(buildProgressBar(fivePct), level);
+        const bar = colorByLevel(buildProgressBar(pct5), level);
         const countdown = formatCountdown(fiveHour.resets_at);
-        parts.push(`${icon} 5h ${bar} ${colorByLevel(`${fivePct}%`, level)} ${dim(`${countdown} left`)}`);
+        parts.push(`5h ${bar} ${colorByLevel(`${pct5}%`, level)} ${dim(`${countdown} left`)}`);
       } else {
         const countdown = formatCountdown(fiveHour.resets_at);
-        parts.push(`${icon} 5h ${colorByLevel(`${fivePct}%`, level)} ${dim(countdown)}`);
+        parts.push(`5h ${colorByLevel(`${pct5}%`, level)} ${dim(countdown)}`);
       }
     }
 
@@ -42,13 +40,6 @@ export const rateLimitWidget = {
       }
     }
 
-    const result = parts.join(` ${theme.separator} `);
-
-    // When five_hour is absent, prepend the icon to the output
-    if (!fiveHour && result) {
-      return `${icon} ${result}`;
-    }
-
-    return result;
+    return parts.join(` ${theme.separator} `);
   },
 };

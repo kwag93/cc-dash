@@ -19,6 +19,14 @@ function makeData(fiveHour, sevenDay) {
   };
 }
 
+const ICONS = ['☕', '⌛', '⚡', '🔥', '🚨', '⏰'];
+
+function assertNoIcons(text) {
+  for (const icon of ICONS) {
+    assert.ok(!text.includes(icon), `output should not include ${icon}`);
+  }
+}
+
 describe('rateLimitWidget', () => {
   it('normal + data present includes 5h, percentage, bar, 7d, and left', () => {
     const data = makeData(
@@ -33,6 +41,7 @@ describe('rateLimitWidget', () => {
     assert.ok(plain.includes('7d'), 'should include 7d');
     assert.ok(plain.includes('41%'), 'should include 41%');
     assert.ok(plain.includes('left'), 'should include left');
+    assertNoIcons(plain);
   });
 
   it('compact + data present has NO bar and NO left', () => {
@@ -44,13 +53,15 @@ describe('rateLimitWidget', () => {
     const plain = stripAnsi(result);
     assert.ok(!plain.includes('▰'), 'should not include bar char');
     assert.ok(!plain.includes('left'), 'should not include left');
+    assertNoIcons(plain);
   });
 
-  it('normal + no rate_limits shows placeholder with coffee and dashes', () => {
+  it('normal + no rate_limits shows placeholder dashes without icons', () => {
     const result = rateLimitWidget.render({}, theme, 'normal');
     const plain = stripAnsi(result);
-    assert.ok(plain.includes('☕'), 'should include coffee icon');
     assert.ok(plain.includes('5h --'), 'should include 5h --');
+    assert.ok(plain.includes('7d --'), 'should include 7d --');
+    assertNoIcons(plain);
   });
 
   it('compact + no rate_limits returns null', () => {
@@ -58,13 +69,15 @@ describe('rateLimitWidget', () => {
     assert.strictEqual(result, null);
   });
 
-  it('92% usage shows critical icon', () => {
+  it('92% usage renders 92% without alert icon', () => {
     const data = makeData(
       { used_percentage: 92, resets_at: futureReset },
       null,
     );
     const result = rateLimitWidget.render(data, theme, 'normal');
-    assert.ok(result.includes('🚨'), 'should include critical icon');
+    const plain = stripAnsi(result);
+    assert.ok(plain.includes('92%'), 'should include 92%');
+    assertNoIcons(plain);
   });
 
   it('only five_hour present renders 5h only', () => {
@@ -76,9 +89,10 @@ describe('rateLimitWidget', () => {
     const plain = stripAnsi(result);
     assert.ok(plain.includes('5h'), 'should include 5h');
     assert.ok(!plain.includes('7d'), 'should not include 7d');
+    assertNoIcons(plain);
   });
 
-  it('only seven_day present renders 7d only with coffee icon', () => {
+  it('only seven_day present renders 7d only', () => {
     const data = makeData(
       null,
       { used_percentage: 41.7, resets_at: futureReset },
@@ -86,6 +100,8 @@ describe('rateLimitWidget', () => {
     const result = rateLimitWidget.render(data, theme, 'normal');
     const plain = stripAnsi(result);
     assert.ok(plain.includes('7d'), 'should include 7d');
-    assert.ok(plain.includes('☕'), 'should include coffee icon');
+    assert.ok(plain.includes('41%'), 'should include 41%');
+    assert.ok(!plain.includes('5h'), 'should not include 5h');
+    assertNoIcons(plain);
   });
 });

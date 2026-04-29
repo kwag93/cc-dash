@@ -25,19 +25,6 @@ export function levelFromPercentage(pct: number): ColorLevel {
   return 'ok';
 }
 
-export function getStatusIcon(pct: number, resetsAt?: number): string {
-  if (resetsAt !== undefined) {
-    const now = Math.floor(Date.now() / 1000);
-    const diff = resetsAt - now;
-    if (diff > 0 && diff <= 1800) return '\u23f0';
-  }
-  if (pct >= 90) return '\ud83d\udea8';
-  if (pct >= 76) return '\ud83d\udd25';
-  if (pct >= 51) return '\u26a1';
-  if (pct >= 26) return '\u231b';
-  return '\u2615';
-}
-
 export function stripAnsi(text: string): string {
   // eslint-disable-next-line no-control-regex
   return text.replace(/\x1b\[[0-9;]*m/g, '');

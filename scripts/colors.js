@@ -5,7 +5,6 @@ exports.colorByLevel = colorByLevel;
 exports.dim = dim;
 exports.cyan = cyan;
 exports.levelFromPercentage = levelFromPercentage;
-exports.getStatusIcon = getStatusIcon;
 exports.stripAnsi = stripAnsi;
 exports.formatCountdown = formatCountdown;
 exports.buildProgressBar = buildProgressBar;
@@ -30,23 +29,6 @@ function levelFromPercentage(pct) {
     if (pct >= 50)
         return 'warn';
     return 'ok';
-}
-function getStatusIcon(pct, resetsAt) {
-    if (resetsAt !== undefined) {
-        const now = Math.floor(Date.now() / 1000);
-        const diff = resetsAt - now;
-        if (diff > 0 && diff <= 1800)
-            return '\u23f0';
-    }
-    if (pct >= 90)
-        return '\ud83d\udea8';
-    if (pct >= 76)
-        return '\ud83d\udd25';
-    if (pct >= 51)
-        return '\u26a1';
-    if (pct >= 26)
-        return '\u231b';
-    return '\u2615';
 }
 function stripAnsi(text) {
     // eslint-disable-next-line no-control-regex
