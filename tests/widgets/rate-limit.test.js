@@ -5,8 +5,9 @@ const assert = require('node:assert/strict');
 
 const { rateLimitWidget } = require('../../scripts/widgets/rate-limit');
 const { stripAnsi } = require('../../scripts/colors');
+const { createTheme } = require('../../scripts/themes');
 
-const theme = { name: 'minimal', separator: '·', color: (t, l) => t };
+const theme = createTheme('minimal', 'dot');
 
 const futureReset = Math.floor(Date.now() / 1000) + 7200;
 
@@ -44,6 +45,18 @@ describe('rateLimitWidget', () => {
     assertNoIcons(plain);
   });
 
+  it('uses exactly one separator with no doubled spaces between 5h and 7d sections', () => {
+    const data = makeData(
+      { used_percentage: 23, resets_at: futureReset },
+      { used_percentage: 41, resets_at: futureReset },
+    );
+    const plain = stripAnsi(rateLimitWidget.render(data, theme, 'normal'));
+    assert.ok(!plain.includes('  '), `output must not contain doubled spaces: ${JSON.stringify(plain)}`);
+    const [left, right] = plain.split(' · ');
+    assert.ok(left.endsWith('left'), 'left segment should end with "left"');
+    assert.ok(right.startsWith('7d'), 'right segment should start with "7d"');
+  });
+
   it('compact + data present has NO bar and NO left', () => {
     const data = makeData(
       { used_percentage: 23.4, resets_at: futureReset },
@@ -56,11 +69,10 @@ describe('rateLimitWidget', () => {
     assertNoIcons(plain);
   });
 
-  it('normal + no rate_limits shows placeholder dashes without icons', () => {
+  it('normal + no rate_limits shows exact placeholder dashes with single-space separator', () => {
     const result = rateLimitWidget.render({}, theme, 'normal');
     const plain = stripAnsi(result);
-    assert.ok(plain.includes('5h --'), 'should include 5h --');
-    assert.ok(plain.includes('7d --'), 'should include 7d --');
+    assert.equal(plain, '5h -- · 7d --');
     assertNoIcons(plain);
   });
 
@@ -103,5 +115,27 @@ describe('rateLimitWidget', () => {
     assert.ok(plain.includes('41%'), 'should include 41%');
     assert.ok(!plain.includes('5h'), 'should not include 5h');
     assertNoIcons(plain);
+  });
+
+  it('treats null used_percentage as absent for five_hour', () => {
+    const data = makeData(
+      { used_percentage: null, resets_at: futureReset },
+      { used_percentage: 41, resets_at: futureReset },
+    );
+    const result = rateLimitWidget.render(data, theme, 'normal');
+    const plain = stripAnsi(result);
+    assert.ok(!plain.includes('5h'), 'five_hour with null used_percentage should be treated as absent');
+    assert.ok(plain.includes('7d'), 'seven_day should still render');
+    assert.ok(plain.includes('41%'));
+  });
+
+  it('treats non-finite used_percentage (NaN/undefined) as absent for both buckets', () => {
+    const data = makeData(
+      { used_percentage: undefined, resets_at: futureReset },
+      { used_percentage: NaN, resets_at: futureReset },
+    );
+    const result = rateLimitWidget.render(data, theme, 'normal');
+    const plain = stripAnsi(result);
+    assert.equal(plain, '5h -- · 7d --');
   });
 });

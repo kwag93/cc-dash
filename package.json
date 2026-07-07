@@ -1,14 +1,20 @@
 {
   "name": "cc-dash",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Cute & informative Claude Code statusline with rate limit monitoring",
   "main": "scripts/index.js",
   "scripts": {
     "build": "tsc",
+    "pretest": "npm run build",
     "test": "node --test \"tests/**/*.test.js\""
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kwag93/cc-dash"
+  },
+  "keywords": ["statusline", "rate-limit", "hud", "themes", "cost"],
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "author": "woody",
   "license": "MIT",

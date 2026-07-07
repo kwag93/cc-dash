@@ -1,10 +1,12 @@
 {
   "name": "cc-dash",
-  "version": "1.0.0",
-  "description": "Cute & informative statusline with rate limit monitoring",
+  "version": "1.2.0",
+  "description": "Cute & informative Claude Code statusline with rate limit monitoring",
   "author": {
     "name": "woody"
   },
   "license": "MIT",
-  "keywords": ["statusline", "rate-limit", "hud"]
+  "homepage": "https://github.com/kwag93/cc-dash",
+  "repository": "https://github.com/kwag93/cc-dash",
+  "keywords": ["statusline", "rate-limit", "hud", "themes", "cost"]
 }
