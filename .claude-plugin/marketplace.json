@@ -1,0 +1,19 @@
+{
+  "name": "cc-dash",
+  "owner": {
+    "name": "woody",
+    "url": "https://github.com/kwag93"
+  },
+  "metadata": {
+    "description": "Marketplace for the cc-dash statusline plugin"
+  },
+  "plugins": [
+    {
+      "name": "cc-dash",
+      "source": "./",
+      "description": "Cute & informative Claude Code statusline with rate limit monitoring",
+      "license": "MIT",
+      "keywords": ["statusline", "rate-limit", "hud", "themes", "cost"]
+    }
+  ]
+}
