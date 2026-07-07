@@ -135,4 +135,26 @@ describe('buildProgressBar', () => {
   it('handles 60% with width 5', () => {
     assert.equal(buildProgressBar(60), '\u25b0\u25b0\u25b0\u25b1\u25b1');
   });
+
+  it('clamps pct values over 100 to a full bar instead of throwing', () => {
+    assert.equal(buildProgressBar(110), '\u25b0\u25b0\u25b0\u25b0\u25b0');
+    assert.equal(buildProgressBar(150), '\u25b0\u25b0\u25b0\u25b0\u25b0');
+  });
+
+  it('clamps negative pct values to an empty bar instead of throwing', () => {
+    assert.equal(buildProgressBar(-20), '\u25b1\u25b1\u25b1\u25b1\u25b1');
+  });
+
+  it('handles exact boundary values 100 and 0 without throwing', () => {
+    assert.doesNotThrow(() => buildProgressBar(100));
+    assert.doesNotThrow(() => buildProgressBar(0));
+    assert.equal(buildProgressBar(100), '\u25b0\u25b0\u25b0\u25b0\u25b0');
+    assert.equal(buildProgressBar(0), '\u25b1\u25b1\u25b1\u25b1\u25b1');
+  });
+
+  it('never throws a RangeError for wildly out-of-range percentages', () => {
+    for (const pct of [110, 150, 999, -20, -1000]) {
+      assert.doesNotThrow(() => buildProgressBar(pct), `pct=${pct} should not throw`);
+    }
+  });
 });

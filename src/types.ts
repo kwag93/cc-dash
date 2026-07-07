@@ -28,6 +28,9 @@ export interface Theme {
   name: string;
   separator: string;
   color(text: string, level: ColorLevel): string;
+  dim(text: string): string;
+  accent(text: string): string;
+  accentBold(text: string): string;
 }
 
 export interface Widget {
@@ -35,8 +38,11 @@ export interface Widget {
   render(data: StatusLineData, theme: Theme): string | null;
 }
 
+export type ThemeName = 'minimal' | 'catppuccin' | 'nord' | 'tokyonight' | 'gruvbox';
+
 export interface Config {
   layout: 'normal' | 'compact';
-  theme: 'minimal';
+  theme: ThemeName;
   separator: 'dot' | 'pipe' | 'space';
+  showCost: boolean;
 }

@@ -1,4 +1,6 @@
 import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
 import * as crypto from 'crypto';
 
 interface CacheEntry {
@@ -50,6 +52,6 @@ export function setCache(cwd: string, data: string): void {
 }
 
 function getCachePath(cwd: string): string {
-  const hash = crypto.createHash('md5').update(cwd).digest('hex').slice(0, 8);
-  return `/tmp/cc-dash-git-${hash}.json`;
+  const hash = crypto.createHash('sha256').update(cwd).digest('hex').slice(0, 16);
+  return path.join(os.tmpdir(), `cc-dash-git-${hash}.json`);
 }

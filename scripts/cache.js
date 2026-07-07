@@ -36,6 +36,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.getCached = getCached;
 exports.setCache = setCache;
 const fs = __importStar(require("fs"));
+const os = __importStar(require("os"));
+const path = __importStar(require("path"));
 const crypto = __importStar(require("crypto"));
 const TTL_MS = 5000;
 function getCached(cwd) {
@@ -88,6 +90,6 @@ function setCache(cwd, data) {
     }
 }
 function getCachePath(cwd) {
-    const hash = crypto.createHash('md5').update(cwd).digest('hex').slice(0, 8);
-    return `/tmp/cc-dash-git-${hash}.json`;
+    const hash = crypto.createHash('sha256').update(cwd).digest('hex').slice(0, 16);
+    return path.join(os.tmpdir(), `cc-dash-git-${hash}.json`);
 }

@@ -1,16 +1,20 @@
-import { Theme, ColorLevel } from '../types';
-import { colorByLevel } from '../colors';
+import { Theme } from '../types';
+import { colorByLevel, dim, RESET } from '../colors';
 
-const SEPARATORS: Record<string, string> = {
-  dot: ' · ',
-  pipe: ' │ ',
-  space: '   ',
-};
+const ACCENT = '\x1b[38;5;31m';
+const ACCENT_BOLD = '\x1b[1;38;5;39m';
 
-export function createMinimalTheme(separator: string = 'dot'): Theme {
+export function createMinimalTheme(separator: string): Theme {
   return {
     name: 'minimal',
-    separator: SEPARATORS[separator] || SEPARATORS.dot,
+    separator,
     color: colorByLevel,
+    dim,
+    accent(text: string): string {
+      return `${ACCENT}${text}${RESET}`;
+    },
+    accentBold(text: string): string {
+      return `${ACCENT_BOLD}${text}${RESET}`;
+    },
   };
 }

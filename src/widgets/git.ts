@@ -1,8 +1,73 @@
 import { Widget, StatusLineData, Theme } from '../types';
-import { dim } from '../colors';
 import { getCached, setCache } from '../cache';
 import { getCwd } from '../utils';
 import { execFileSync } from 'child_process';
+
+export interface GitStatusSummary {
+  branch: string;
+  staged: number;
+  modified: number;
+  untracked: number;
+}
+
+export function parseGitPorcelain(output: string): GitStatusSummary {
+  let branch = 'HEAD';
+  let oid = '';
+  let staged = 0;
+  let modified = 0;
+  let untracked = 0;
+
+  const lines = output.split('\n');
+  for (const line of lines) {
+    if (!line) continue;
+
+    if (line.startsWith('# branch.head ')) {
+      branch = line.slice('# branch.head '.length).trim();
+      continue;
+    }
+    if (line.startsWith('# branch.oid ')) {
+      oid = line.slice('# branch.oid '.length).trim();
+      continue;
+    }
+
+    const type = line[0];
+    if (type === '1' || type === '2') {
+      const xy = line.split(' ')[1] || '';
+      const x = xy[0];
+      const y = xy[1];
+      if (x && x !== '.') staged++;
+      if (y && y !== '.') modified++;
+    } else if (type === 'u') {
+      modified++;
+    } else if (type === '?') {
+      untracked++;
+    }
+  }
+
+  if (branch === '(detached)') {
+    branch = oid ? `@${oid.slice(0, 7)}` : '@detached';
+  }
+
+  return { branch, staged, modified, untracked };
+}
+
+export function formatGitStatus(summary: GitStatusSummary, theme: Theme): string {
+  let result = summary.branch || 'HEAD';
+  if (summary.staged > 0) result += ` +${summary.staged}`;
+  if (summary.modified > 0) result += theme.dim(`~${summary.modified}`);
+  if (summary.untracked > 0) result += theme.dim(` ?${summary.untracked}`);
+  return result;
+}
+
+function parseCachedSummary(cached: string): GitStatusSummary | null {
+  try {
+    const summary = JSON.parse(cached);
+    if (summary && typeof summary === 'object' && typeof summary.branch === 'string') {
+      return summary as GitStatusSummary;
+    }
+  } catch { /* stale or old-format cache entry */ }
+  return null;
+}
 
 export const gitWidget: Widget = {
   name: 'git',
@@ -11,37 +76,23 @@ export const gitWidget: Widget = {
     if (!cwd) return null;
 
     const cached = getCached(cwd);
-    if (cached != null) return cached || null;
-
-    try {
-      execFileSync('git', ['rev-parse', '--git-dir'], { cwd, stdio: 'ignore' });
-    } catch {
-      setCache(cwd, '');
-      return null;
+    if (cached === '') return null;
+    if (cached != null) {
+      const summary = parseCachedSummary(cached);
+      if (summary) return formatGitStatus(summary, theme);
     }
 
     try {
-      const branch = execFileSync('git', ['branch', '--show-current'], {
-        cwd, encoding: 'utf-8', stdio: ['pipe', 'pipe', 'ignore'],
-      }).trim();
+      const output = execFileSync('git', ['status', '--porcelain=v2', '--branch'], {
+        cwd,
+        encoding: 'utf-8',
+        stdio: ['pipe', 'pipe', 'ignore'],
+        timeout: 1500,
+      });
 
-      const staged = execFileSync('git', ['diff', '--cached', '--numstat'], {
-        cwd, encoding: 'utf-8', stdio: ['pipe', 'pipe', 'ignore'],
-      }).trim();
-
-      const modified = execFileSync('git', ['diff', '--numstat'], {
-        cwd, encoding: 'utf-8', stdio: ['pipe', 'pipe', 'ignore'],
-      }).trim();
-
-      const stagedCount = staged ? staged.split('\n').length : 0;
-      const modifiedCount = modified ? modified.split('\n').length : 0;
-
-      let result = branch || 'HEAD';
-      if (stagedCount > 0) result += ` +${stagedCount}`;
-      if (modifiedCount > 0) result += dim(`~${modifiedCount}`);
-
-      setCache(cwd, result);
-      return result;
+      const summary = parseGitPorcelain(output);
+      setCache(cwd, JSON.stringify(summary));
+      return formatGitStatus(summary, theme);
     } catch {
       setCache(cwd, '');
       return null;

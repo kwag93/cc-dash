@@ -36,12 +36,17 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.DEFAULT_CONFIG = void 0;
 exports.loadConfig = loadConfig;
 const fs = __importStar(require("fs"));
+const os = __importStar(require("os"));
 const path = __importStar(require("path"));
 exports.DEFAULT_CONFIG = {
     layout: 'normal',
     theme: 'minimal',
     separator: 'dot',
+    showCost: true,
 };
+const VALID_LAYOUTS = new Set(['normal', 'compact']);
+const VALID_SEPARATORS = new Set(['dot', 'pipe', 'space']);
+const VALID_THEMES = new Set(['minimal', 'catppuccin', 'nord', 'tokyonight', 'gruvbox']);
 function loadConfig(filePath, rawJson) {
     let parsed = {};
     if (rawJson) {
@@ -51,7 +56,7 @@ function loadConfig(filePath, rawJson) {
         catch { /* ignore */ }
     }
     else {
-        const configPath = filePath || path.join(process.env.HOME || '~', '.claude', 'cc-dash.json');
+        const configPath = filePath || path.join(os.homedir(), '.claude', 'cc-dash.json');
         try {
             const content = fs.readFileSync(configPath, 'utf-8');
             if (content.trim())
@@ -59,5 +64,11 @@ function loadConfig(filePath, rawJson) {
         }
         catch { /* file missing or invalid */ }
     }
-    return { ...exports.DEFAULT_CONFIG, ...parsed };
+    const merged = { ...exports.DEFAULT_CONFIG, ...parsed };
+    return {
+        layout: VALID_LAYOUTS.has(merged.layout) ? merged.layout : exports.DEFAULT_CONFIG.layout,
+        theme: VALID_THEMES.has(merged.theme) ? merged.theme : exports.DEFAULT_CONFIG.theme,
+        separator: VALID_SEPARATORS.has(merged.separator) ? merged.separator : exports.DEFAULT_CONFIG.separator,
+        showCost: typeof merged.showCost === 'boolean' ? merged.showCost : exports.DEFAULT_CONFIG.showCost,
+    };
 }

@@ -76,4 +76,41 @@ describe('render', () => {
       assert.ok(!narrow.includes(icon), `narrow output must not include ${icon}`);
     }
   });
+
+  it('places the cost figure at the end of line 1 in normal layout', () => {
+    const output = stripAnsi(render(fullData, wideConfig, 200));
+    const line1 = output.split('\n')[0];
+    assert.ok(line1.trim().endsWith('$0.50'), `line 1 should end with the cost figure, got: ${line1}`);
+  });
+
+  it('includes the cost figure in compact layout', () => {
+    const config = { layout: 'compact', theme: 'minimal', separator: 'dot' };
+    const output = stripAnsi(render(fullData, config, 200));
+    assert.ok(output.includes('$0.50'));
+  });
+
+  it('drops the cost figure in narrow mode to keep percentages visible', () => {
+    const output = stripAnsi(render(fullData, wideConfig, 60));
+    assert.ok(!output.includes('$0.50'), 'narrow output should drop the cost widget');
+  });
+
+  it('respects showCost: false by omitting the cost figure everywhere', () => {
+    const config = { ...wideConfig, showCost: false };
+    const wide = stripAnsi(render(fullData, config, 200));
+    const compact = stripAnsi(render(fullData, { ...config, layout: 'compact' }, 200));
+    assert.ok(!wide.includes('$0.50'));
+    assert.ok(!compact.includes('$0.50'));
+  });
+
+  it('does not crash and clamps the bar when used_percentage is 150', () => {
+    const data = {
+      ...fullData,
+      rate_limits: {
+        five_hour: { used_percentage: 150, resets_at: Math.floor(Date.now() / 1000) + 7200 },
+      },
+    };
+    assert.doesNotThrow(() => render(data, wideConfig, 200));
+    const output = stripAnsi(render(data, wideConfig, 200));
+    assert.ok(output.includes('▰▰▰▰▰'), 'over-100% usage should render a full, clamped bar');
+  });
 });

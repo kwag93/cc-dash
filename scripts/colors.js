@@ -47,6 +47,7 @@ function formatCountdown(resetsAt) {
     return `${minutes}m`;
 }
 function buildProgressBar(pct, width = 5) {
-    const filled = Math.round((pct / 100) * width);
+    const raw = Math.round((pct / 100) * width);
+    const filled = Math.min(width, Math.max(0, raw));
     return '\u25b0'.repeat(filled) + '\u25b1'.repeat(width - filled);
 }
