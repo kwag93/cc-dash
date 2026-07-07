@@ -15,6 +15,7 @@ All notable changes to cc-dash are documented here. Format follows [Keep a Chang
 
 ### Fixed
 
+- The README's documented install path (`/plugin marketplace add kwag93/cc-dash`) failed with "Marketplace file not found" because the repo shipped only `.claude-plugin/plugin.json`; added `.claude-plugin/marketplace.json` (single-plugin marketplace, `source: "./"`) so the three-step plugin install actually works. ([#4](https://github.com/kwag93/cc-dash/pull/4))
 - `buildProgressBar` could throw `RangeError` and crash the entire statusline when `used_percentage` was ≥ 110% (e.g. transient API overshoot); filled-bar width is now clamped to `[0, width]`.
 - Rate-limit widget produced doubled spaces around the separator (the separator already includes its own spacing) in both the "no data" placeholder and the 5h/7d join; single-spacing is now used consistently with the rest of the statusline.
 - Rate-limit widget silently rendered `0%` when `used_percentage` was missing/non-finite instead of treating that bucket as absent.
